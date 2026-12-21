@@ -16,6 +16,7 @@ import type { ArticleType } from '@/lib/types'
 import { isArticleType, type ArticleTypeTab } from '@/lib/article-types'
 import { PICKUP_COUNT } from '@/lib/home-slots'
 import { RELATED_POSTS_COUNT, rankRelatedOptions } from '@/lib/related-posts'
+import { resolvePublishedAt } from '@/lib/published-at'
 import { normalizeUpdateEntries, type PostUpdateEntry } from '@/lib/post-updates'
 import {
   normalizeClosureNote,
@@ -256,7 +257,10 @@ export async function createPost(
       excerpt: data.excerpt,
       meta_description: data.meta_description,
       thumbnail_url: data.thumbnail_url,
-      published_at: data.published_at,
+      published_at: resolvePublishedAt({
+        isPublished: data.is_published,
+        publishedAt: data.published_at,
+      }),
       is_published: data.is_published,
       event_ended: data.event_ended,
       ...placeStatusColumns(data),
@@ -375,7 +379,7 @@ export async function updatePost(id: string, data: PostFormData) {
   // and trigger IG auto-generation after the save succeeds.
   const { data: current } = await supabase
     .from('posts')
-    .select('is_published, article_type, slug, post_categories(categories(slug))')
+    .select('is_published, published_at, article_type, slug, post_categories(categories(slug))')
     .eq('id', id)
     .maybeSingle()
   // 保存前の公開 URL (slug・カテゴリを変えたとき、古い URL のページも作り直す)
@@ -410,7 +414,11 @@ export async function updatePost(id: string, data: PostFormData) {
       excerpt: data.excerpt,
       meta_description: data.meta_description,
       thumbnail_url: data.thumbnail_url,
-      published_at: data.published_at,
+      published_at: resolvePublishedAt({
+        isPublished: data.is_published,
+        publishedAt: data.published_at,
+        current,
+      }),
       is_published: data.is_published,
       event_ended: data.event_ended,
       ...placeStatusColumns(data),

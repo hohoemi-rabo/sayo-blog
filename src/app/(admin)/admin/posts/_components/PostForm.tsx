@@ -460,6 +460,9 @@ export function PostForm({
                   value={publishedAt}
                   onChange={(e) => setPublishedAt(e.target.value)}
                 />
+                <p className="text-xs text-text-secondary">
+                  空欄のまま公開すると、保存した日時が自動で入ります。
+                </p>
               </div>
             </div>
           </Card>
