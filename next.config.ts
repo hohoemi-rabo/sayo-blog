@@ -62,6 +62,13 @@ const nextConfig: NextConfig = {
       { source: '/gourmet', destination: '/food', permanent: true },
       { source: '/spot', destination: '/outing', permanent: true },
       { source: '/news', destination: '/life', permanent: true },
+      // 記事の slug 変更 (紗代さん依頼)。記事ページは slug で引くので、旧 slug は転送しないと 404 になる。
+      // カテゴリ部分は問わない = 旧カテゴリの URL (/gourmet/旧slug 等) から来ても 1 回で着く
+      {
+        source: '/:category/cafe-sanzenkura',
+        destination: '/food/cafe-sanrengura',
+        permanent: true,
+      },
     ]
   },
 };
